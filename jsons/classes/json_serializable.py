@@ -63,7 +63,7 @@ class JsonSerializable(StateHolder):
             -> Type['JsonSerializable']:
         """
         Return a class (``type``) that is based on JsonSerializable with the
-        ``load`` method being automatically provided the given ``kwargs``.
+        given ``kwargs`` automatically passed to ``load`` and ``loads``.
 
         **Example:**
 
@@ -77,8 +77,8 @@ class JsonSerializable(StateHolder):
         >>> p.my_name
         'John'
 
-        :param kwargs: the keyword args that are automatically provided to the
-        ``load`` method.
+        :param kwargs: the keyword args that are automatically provided to
+        ``load`` and ``loads``.
         :param fork: determines that a new fork is to be created.
         :return: a class with customized behavior.
         """
@@ -87,8 +87,14 @@ class JsonSerializable(StateHolder):
         def _wrapper(cls_, inst, **kwargs_):
             return load(inst, cls_, fork_inst=cls_, **{**kwargs_, **kwargs})
 
+        @classmethod
+        def _loads_wrapper(cls_, json_obj, **kwargs_):
+            return loads(json_obj, cls_, fork_inst=cls_,
+                         **{**kwargs_, **kwargs})
+
         type_ = cls.fork() if fork else cls
         type_.load = _wrapper
+        type_.loads = _loads_wrapper
         return type_
 
     @property
